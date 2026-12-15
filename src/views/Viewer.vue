@@ -19,19 +19,19 @@ let player
 
 async function setStyle(next) {
   if (switching.value || style.value.id === next.id) return
-  const current=player
-  switching.value=true
-  warning.value=false
-  try{
+  const current = player
+  switching.value = true
+  warning.value = false
+  try {
     await current.setStyle(next)
-    if(current!==player) return
+    if (current !== player) return
     style.value = next
     localStorage.setItem('scene-style', next.id)
-  } catch(err) {
+  } catch (err) {
     console.error(err)
-    if(current===player) warning.value=true
+    if (current === player) warning.value = true
   } finally {
-    if(current===player) switching.value=false
+    if (current === player) switching.value = false
   }
 }
 
@@ -64,11 +64,11 @@ onMounted(() => {
         player = mountScene(canvas.value, createScene, () => (paused.value ? 0 : speed.value), props.demo.id)
         try {
           await player.setStyle(style.value)
-        } catch(err) {
-          if(disposed || style.value.id !=='real') throw err
+        } catch (err) {
+          if (disposed || style.value.id !== 'real') throw err
           console.error(err)
-          warning.value=true
-          style.value=styles.find(s=>s.id==='metal')
+          warning.value = true
+          style.value = styles.find((s) => s.id === 'metal')
           await player.setStyle(style.value)
         }
       } catch (err) {
@@ -91,7 +91,9 @@ onMounted(() => {
       <strong>{{ demo.title }}</strong>
     </div>
     <div v-if="error" class="message">场景加载失败，请检查浏览器是否支持 WebGL 2.0 后刷新。</div>
-    <div v-else-if="loading" class="message" role="status">{{ style.id==='real' ? '正在加载模型与 HDR 环境光…' : '正在构建场景…' }}</div>
+    <div v-else-if="loading" class="message" role="status">
+      {{ style.id === 'real' ? '正在加载模型与 HDR 环境光…' : '正在构建场景…' }}
+    </div>
     <div v-if="switching || warning" class="notice" role="status">
       {{ warning ? '写实素材加载失败，已保留可用风格。点击「写实」重试。' : '正在加载场景…' }}
     </div>
@@ -279,6 +281,22 @@ span {
     height: 32px;
   }
 }
-.notice { position:absolute; bottom:145px; left:50%; transform:translateX(-50%); font-size:13px; padding:10px 15px; border-radius:12px; background:#0e1020de; width:max-content; max-width:90%; }
-@media(max-width:390px){ .styles button {padding:0 7px;gap:5px;} }
+.notice {
+  position: absolute;
+  bottom: 145px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  padding: 10px 15px;
+  border-radius: 12px;
+  background: #0e1020de;
+  width: max-content;
+  max-width: 90%;
+}
+@media (max-width: 390px) {
+  .styles button {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
 </style>

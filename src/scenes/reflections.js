@@ -4,8 +4,8 @@ import { Reflector } from 'three/addons/objects/Reflector.js'
 // 合并成一个反射平面，避免每段轨道都重复渲染镜像。用平面坐标扰动投影来产生水波。
 export function alpineLake(scene) {
   const shader = {
-    uniforms: {...Reflector.ReflectorShader.uniforms, time:{value:0}},
-    vertexShader:`
+    uniforms: { ...Reflector.ReflectorShader.uniforms, time: { value: 0 } },
+    vertexShader: `
       uniform mat4 textureMatrix;
       varying vec4 reflected;
       varying vec2 lake;
@@ -14,7 +14,7 @@ export function alpineLake(scene) {
         reflected = textureMatrix * vec4(position,1.);
         gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
       }`,
-    fragmentShader:`
+    fragmentShader: `
       uniform sampler2D tDiffuse;
       uniform float time;
       varying vec4 reflected;
@@ -33,13 +33,19 @@ export function alpineLake(scene) {
         gl_FragColor=vec4(color,1.);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
-      }`
+      }`,
   }
-  const water=new Reflector(new T.PlaneGeometry(900,900),{
-    shader,textureWidth:640,textureHeight:384,clipBias:.002,multisample:0,
+  const water = new Reflector(new T.PlaneGeometry(900, 900), {
+    shader,
+    textureWidth: 640,
+    textureHeight: 384,
+    clipBias: 0.002,
+    multisample: 0,
   })
-  water.rotation.x=-Math.PI/2
-  water.position.y=-11
+  water.rotation.x = -Math.PI / 2
+  water.position.y = -11
   scene.add(water)
-  return time=>{water.material.uniforms.time.value=time}
+  return (time) => {
+    water.material.uniforms.time.value = time
+  }
 }

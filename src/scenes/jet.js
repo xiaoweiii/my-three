@@ -373,37 +373,75 @@ function positionAt(time) {
 
 // 原图的明度代表云的密度。上缘受暖色光照，底部较厚的区域落在冷色阴影中。
 function sunsetCloud(alphaMap) {
-  const material=new T.SpriteMaterial({alphaMap,transparent:true,depthWrite:false,fog:false})
-  material.onBeforeCompile=shader=>{
-    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',`
+  const material = new T.SpriteMaterial({ alphaMap, transparent: true, depthWrite: false, fog: true })
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <alphamap_fragment>',
+      `
       float density=texture2D(alphaMap,vAlphaMapUv).g;
       float edge=texture2D(alphaMap,vAlphaMapUv+vec2(.008,.035)).g;
       float light=smoothstep(.14,.86,vAlphaMapUv.y-edge*.68+(density-edge)*1.6);
-      diffuseColor.rgb=mix(vec3(.091,.076,.18),vec3(1.52,.65,.35),light);
-      diffuseColor.rgb+=vec3(.32,.18,.085)*smoothstep(.25,.52,density);
-      diffuseColor.a=smoothstep(.018,.37,density);
-    `)
+      diffuseColor.rgb=mix(vec3(.075,.055,.139),vec3(1.24,.40,.17),light);
+      diffuseColor.rgb+=vec3(.19,.105,.088)*smoothstep(.25,.52,density);
+      diffuseColor.a=smoothstep(.025,.38,density);
+    `,
+    )
   }
   return material
 }
 
-function importedJet(model) {
-  const jet=new T.Group()
-  model.rotation.y=Math.PI
-  model.position.set(0,-1.94,.74)
-  for(const part of model.children[0].children){
-    // 资源默认是停放姿态。飞行展示隐藏向下展开的起落架。
-    if(part.name.startsWith('gear_')) part.visible=false
+// 在原始 PBR 蒙皮上叠加一组对称的航展涂装。以机身坐标采样，倾斜时颜料不会滑动。
+function airshowPaint(material, worldToJet) {
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.worldToJet = { value: worldToJet }
+    shader.vertexShader =
+      'uniform mat4 worldToJet; varying vec3 hull;\n' +
+      shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        `#include <begin_vertex>
+      hull=(worldToJet*modelMatrix*vec4(position,1.)).xyz;`,
+      )
+    shader.fragmentShader =
+      'varying vec3 hull;\n' +
+      shader.fragmentShader.replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>
+      float span=abs(hull.x);
+      float band=span-.20*hull.z;
+      vec3 gold=vec3(.95,.234,.035);
+      if(span>2.6 && hull.z<6.){
+        if(band>3.58) diffuseColor.rgb*=.18;
+        if((band>3.66&&band<3.73)||(band>3.82&&band<4.09)) diffuseColor.rgb=gold;
+      }
+      if(hull.y>1.05 && hull.z>3.8){
+        float a=hull.y+.17*hull.z;
+        if(a>2.3) diffuseColor.rgb*=.22;
+        if(a>2.6&&a<2.82) diffuseColor.rgb=gold;
+      }
+      if(hull.z< -6.42) diffuseColor.rgb*=.38;
+      if(hull.z< -6.34 && hull.z> -6.38) diffuseColor.rgb=gold;
+      `,
+      )
   }
-  model.traverse(part=>{
-    if(part.material?.name==='skin'){
-      part.material.color.setRGB(1.34,1.44,1.6)
-      part.material.roughness=.75
+}
+function importedJet(model, worldToJet) {
+  const jet = new T.Group()
+  model.rotation.y = Math.PI
+  model.position.set(0, -1.94, 0.74)
+  for (const part of model.children[0].children) {
+    // 资源默认是停放姿态。飞行展示隐藏向下展开的起落架。
+    if (part.name.startsWith('gear_')) part.visible = false
+  }
+  model.traverse((part) => {
+    if (part.material?.name === 'skin') {
+      airshowPaint(part.material, worldToJet)
+      part.material.color.setRGB(1.14, 1.24, 1.4)
+      part.material.roughness = 0.75
     }
   })
-  for (const side of [-1,1]){
-    glow(jet,'#ff8946',2.22,side*.645,-.08,8.26)
-    glow(jet, side===1?'#8effdb':'#ff4939',.83,side*5.78,.107,4.51)
+  for (const side of [-1, 1]) {
+    glow(jet, '#ff8946', 2.22, side * 0.645, -0.08, 8.26)
+    glow(jet, side === 1 ? '#8effdb' : '#ff4939', 0.83, side * 5.78, 0.107, 4.51)
   }
   jet.add(model)
   return jet
@@ -412,10 +450,13 @@ function importedJet(model) {
 export function createScene(scene, style, assets) {
   const random = randomSource(378)
   const neon = style.id === 'neon'
-  if(!assets){sky(scene, true, neon)
-  studio(scene, neon, true)}
-  scene.fog = new T.FogExp2(neon ? 0x261653 : 0xfaa9bb, 0.0036)
-  const jet = assets?importedJet(assets.model):airplane(style)
+  if (!assets) {
+    sky(scene, true, neon)
+    studio(scene, neon, true)
+  }
+  scene.fog = new T.FogExp2(neon ? 0x261653 : assets ? 0xfab691 : 0xfaa9bb, assets ? 0.0032 : 0.0036)
+  const worldToJet = new T.Matrix4()
+  const jet = assets ? importedJet(assets.model, worldToJet) : airplane(style)
   const city = new T.Group()
   if (neon) {
     skyline(city, true)
@@ -427,33 +468,35 @@ export function createScene(scene, style, assets) {
     }
   }
   scene.add(jet)
-  const fill = new T.DirectionalLight(neon ? 0xff76ce : 0xe3caff, neon ? 2.4 : assets ? 2.5 : 1.15)
+  const fill = new T.DirectionalLight(neon ? 0xff76ce : 0xe3caff, neon ? 2.4 : assets ? 2.28 : 1.15)
   fill.position.set(2, 4, -2)
   scene.add(fill)
   const clouds = []
-  const maps = assets ? assets.clouds.map(sunsetCloud) : Array.from(
-    { length: 4 },
-    () =>
-      new T.SpriteMaterial({
-        map: cloudMap(random),
-        color: neon ? 0x6143cb : 0xffffff,
-        opacity: neon ? 0.32 : 1,
-        depthWrite: false,
-        transparent: true,
-      }),
-  )
-  for (let i = 0; i < (assets?158:neon ? 80 : 195); i++) {
+  const maps = assets
+    ? assets.clouds.map(sunsetCloud)
+    : Array.from(
+        { length: 4 },
+        () =>
+          new T.SpriteMaterial({
+            map: cloudMap(random),
+            color: neon ? 0x6143cb : 0xffffff,
+            opacity: neon ? 0.32 : 1,
+            depthWrite: false,
+            transparent: true,
+          }),
+      )
+  for (let i = 0; i < (assets ? 158 : neon ? 80 : 195); i++) {
     const cloud = new T.Sprite(maps[i % maps.length])
-    const width = assets? 84+random()*102 : 47 + random() * 80
+    const width = assets ? 84 + random() * 102 : 47 + random() * 80
     const x = (random() - 0.5) * 470
     cloud.position.set(x, -width * 0.23 - random() * 22 - 4, random() * 480 - 240)
     if (Math.abs(x) > 75 && i % 3 === 0) cloud.position.y += 15 + width * 0.1
     cloud.scale.set(width, width * (0.19 + random() * 0.25), 1)
     scene.add(cloud)
-    if(assets) {
-      cloud.position.y = -.17*width - 14 - random()*16
-      cloud.scale.y=width*(.45+random()*.24)
-      if(Math.abs(x)>95 && i%4===0) cloud.position.y+=width*.19
+    if (assets) {
+      cloud.position.y = -0.203 * width - 21 - random() * 21
+      cloud.scale.y = width * (0.37 + random() * 0.2)
+      if (Math.abs(x) > 95 && i % 4 === 0) cloud.position.y += width * 0.067
     }
     clouds.push({ cloud, start: cloud.position.z, width, height: cloud.scale.y })
   }
@@ -482,12 +525,16 @@ export function createScene(scene, style, assets) {
     mesh(scene, geometry, material).frustumCulled = false
     return { side, positions }
   })
-  const wingTip=assets?5.81:6.45
+  const wingTip = assets ? 5.81 : 6.45
   const bank = (t) => -0.22 - 0.31 * Math.sin(t * 0.78 + 0.5)
   function update(time) {
     city.position.z = ((time * 26 + 240) % 480) - 240
     jet.position.copy(positionAt(time))
     jet.rotation.z = bank(time)
+    if (assets) {
+      jet.updateMatrix()
+      worldToJet.copy(jet.matrix).invert()
+    }
     for (const { cloud, start, width, height } of clouds) {
       cloud.position.z = ((start + time * 26 + 240) % 480) - 240
       // 在循环边界缩小云团，避免瞬间跳到镜头另一侧。

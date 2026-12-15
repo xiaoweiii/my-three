@@ -46,34 +46,34 @@ export function mountScene(canvas, createScene, playbackRate, demoId) {
     // 在新场景就绪前保留旧画面。只在写实模式下载对应示例的本地素材。
     async setStyle(next) {
       const replacement = new THREE.Scene()
-      const realistic = next.id==='real' && ['train','jet'].includes(demoId)
+      const realistic = next.id === 'real' && ['train', 'jet'].includes(demoId)
       let assets, state
       try {
         if (realistic) {
-          const {loadAssets, daylight} = await import('./assets')
-          if(disposed) return
-          assets=await loadAssets(renderer,demoId)
-          daylight(replacement,assets,demoId==='jet')
+          const { loadAssets, daylight } = await import('./assets')
+          if (disposed) return
+          assets = await loadAssets(renderer, demoId)
+          daylight(replacement, assets, demoId === 'jet')
         }
         state = createScene(replacement, next, assets)
-      } catch(error) {
+      } catch (error) {
         releaseScene(replacement)
         throw error
       }
-      if(disposed) {
+      if (disposed) {
         releaseScene(replacement)
         return
       }
       controls.maxPolarAngle = state.maxPolarAngle ?? Math.PI
-      if(scene) releaseScene(scene)
+      if (scene) releaseScene(scene)
       else {
         controls.target.set(...state.target)
         camera.position.set(...state.eye)
         controls.update()
         controls.saveState()
       }
-      renderer.toneMapping=realistic?THREE.ACESFilmicToneMapping:THREE.NoToneMapping
-      renderer.shadowMap.enabled=realistic
+      renderer.toneMapping = realistic ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping
+      renderer.shadowMap.enabled = realistic
       scene = replacement
       update = state.update
       dirty = true
@@ -83,11 +83,11 @@ export function mountScene(canvas, createScene, playbackRate, demoId) {
       dirty = true
     },
     dispose() {
-      disposed=true
+      disposed = true
       renderer.setAnimationLoop(null)
       resize.disconnect()
       controls.dispose()
-      if(scene) releaseScene(scene)
+      if (scene) releaseScene(scene)
       renderer.dispose()
     },
   }

@@ -4,7 +4,7 @@ import { randomSource } from './finish'
 
 // 每一段的两端使用相同的高度函数值，随列车移动时拼缝不会露出来。
 export function valley(parent, period, assets) {
-  const spruce=assets?.spruce
+  const spruce = assets?.spruce
   const random = randomSource(81)
   const trees = []
   function height(x, z) {
@@ -20,12 +20,12 @@ export function valley(parent, period, assets) {
       Math.min(d * 0.44, 11) +
       hills +
       3 * Math.cos(a * 6) +
-      peak * (spruce ? (20 + 48 * ridge) : (29 + 61 * ridge)) +
+      peak * (spruce ? 20 + 48 * ridge : 29 + 61 * ridge) +
       detail * (0.38 + peak * 2)
     )
   }
   for (const sign of [-1, 1]) {
-    const g = new T.PlaneGeometry(264, period, spruce?132:88, spruce?240:160)
+    const g = new T.PlaneGeometry(264, period, spruce ? 132 : 88, spruce ? 240 : 160)
     g.rotateX(-Math.PI / 2)
     const p = g.attributes.position
     const colors = []
@@ -43,19 +43,22 @@ export function valley(parent, period, assets) {
     }
     g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
     g.computeVertexNormals()
-    const ground=new T.MeshLambertMaterial({vertexColors:true,flatShading:!spruce})
-    if(assets){
-      ground.map=assets.ground
+    const ground = new T.MeshLambertMaterial({ vertexColors: true, flatShading: !spruce })
+    if (assets) {
+      ground.map = assets.ground
       // 草地纹理只覆盖低海拔区域，随顶点颜色逐渐过渡到积雪。
-      ground.onBeforeCompile=shader=>{
-        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
+      ground.onBeforeCompile = (shader) => {
+        shader.fragmentShader = shader.fragmentShader.replace(
+          '#include <map_fragment>',
+          `
           vec3 grass=texture2D(map,vMapUv).rgb;
-          diffuseColor.rgb*=mix(grass*2.35+vec3(.08,.10,.12),vec3(1.),smoothstep(.10,.42,diffuseColor.b));
-        `)
+          diffuseColor.rgb*=mix(grass*2.6+vec3(.10,.14,.15),vec3(1.),smoothstep(.10,.42,vColor.b));
+        `,
+        )
       }
     }
-    mesh(parent,g,ground)
-    for (let i = 0; i < (spruce?5500:2600); i++) {
+    mesh(parent, g, ground)
+    for (let i = 0; i < (spruce ? 5500 : 2600); i++) {
       const x = sign * (36 + random() * 85),
         z = period * (random() - 0.5)
       const y = height(x, z)
@@ -66,7 +69,10 @@ export function valley(parent, period, assets) {
       trees.push({ position: [x, y + h * 0.5 - 1.22, z], size: [w, h, w], color, yaw: random() * 3 })
     }
   }
-  if(spruce) { forest(parent,trees,spruce);return }
+  if (spruce) {
+    forest(parent, trees, spruce)
+    return
+  }
   const pine = new T.ConeGeometry(1, 1, 5, 7, true).toNonIndexed()
   const pos = pine.attributes.position
   // 逐层错开枝叶边缘，保留低多边形轮廓。
@@ -124,19 +130,19 @@ export function lake(parent, period, neon) {
 
 // 远景树木使用云杉模型正交渲染的透明贴图，交叉平面保证从侧面也能看到树冠。
 function forest(parent, trees, spruce) {
-  const mat = new T.MeshBasicMaterial({map:spruce,side:T.DoubleSide,alphaTest:.28})
-  const batch = new T.InstancedMesh(new T.PlaneGeometry(),mat,trees.length*2)
+  const mat = new T.MeshBasicMaterial({ map: spruce, side: T.DoubleSide, alphaTest: 0.28 })
+  const batch = new T.InstancedMesh(new T.PlaneGeometry(), mat, trees.length * 2)
   const temp = new T.Object3D()
-  trees.forEach(({position,size,yaw},index)=>{
-    const [x,y,z]=position
-    const h=size[1]*1.4
-    temp.position.set(x,y+size[1]*.2-.5,z)
-    temp.scale.set(.53*h,h,1)
-    for(let j=0;j<2;j++){
-      temp.rotation.y=yaw+j*Math.PI/2
+  trees.forEach(({ position, size, yaw }, index) => {
+    const [x, y, z] = position
+    const h = size[1] * 1.4
+    temp.position.set(x, y + size[1] * 0.2 - 0.5, z)
+    temp.scale.set(0.53 * h, h, 1)
+    for (let j = 0; j < 2; j++) {
+      temp.rotation.y = yaw + (j * Math.PI) / 2
       temp.updateMatrix()
-      batch.setMatrixAt(index*2+j,temp.matrix)
-      batch.setColorAt(index*2+j,new T.Color(1.1+yaw*.32,1.32+yaw*.23,1.65+yaw*.18))
+      batch.setMatrixAt(index * 2 + j, temp.matrix)
+      batch.setColorAt(index * 2 + j, new T.Color(1.1 + yaw * 0.32, 1.32 + yaw * 0.23, 1.65 + yaw * 0.18))
     }
   })
   parent.add(batch)
