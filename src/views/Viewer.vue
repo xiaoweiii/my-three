@@ -78,14 +78,14 @@ onMounted(() => {
         if (!disposed) loading.value = false
       }
     },
-    { immediate: true },
+    { immediate: true, flush: 'post' },
   )
 })
 </script>
 
 <template>
   <main class="viewer">
-    <canvas ref="canvas" :aria-label="demo.title" />
+    <canvas :key="demo.id" ref="canvas" :aria-label="demo.title" />
     <div class="top">
       <RouterLink to="/"><ArrowLeft :size="18" /> 返回画廊</RouterLink>
       <strong>{{ demo.title }}</strong>

@@ -371,6 +371,22 @@ function positionAt(time) {
   return new T.Vector3(1.7 * Math.sin(time * 0.57), 0.85 * Math.sin(time * 0.93), 0)
 }
 
+// 原图的明度代表云的密度。上缘受暖色光照，底部较厚的区域落在冷色阴影中。
+function sunsetCloud(alphaMap) {
+  const material=new T.SpriteMaterial({alphaMap,transparent:true,depthWrite:false,fog:false})
+  material.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <alphamap_fragment>',`
+      float density=texture2D(alphaMap,vAlphaMapUv).g;
+      float edge=texture2D(alphaMap,vAlphaMapUv+vec2(.008,.035)).g;
+      float light=smoothstep(.14,.86,vAlphaMapUv.y-edge*.68+(density-edge)*1.6);
+      diffuseColor.rgb=mix(vec3(.091,.076,.18),vec3(1.52,.65,.35),light);
+      diffuseColor.rgb+=vec3(.32,.18,.085)*smoothstep(.25,.52,density);
+      diffuseColor.a=smoothstep(.018,.37,density);
+    `)
+  }
+  return material
+}
+
 function importedJet(model) {
   const jet=new T.Group()
   model.rotation.y=Math.PI
@@ -415,8 +431,8 @@ export function createScene(scene, style, assets) {
   fill.position.set(2, 4, -2)
   scene.add(fill)
   const clouds = []
-  const maps = Array.from(
-    { length: assets?0:4 },
+  const maps = assets ? assets.clouds.map(sunsetCloud) : Array.from(
+    { length: 4 },
     () =>
       new T.SpriteMaterial({
         map: cloudMap(random),
@@ -426,14 +442,19 @@ export function createScene(scene, style, assets) {
         transparent: true,
       }),
   )
-  for (let i = 0; i < (assets?0:neon ? 80 : 195); i++) {
-    const cloud = new T.Sprite(maps[i % 4])
-    const width = 47 + random() * 80
+  for (let i = 0; i < (assets?158:neon ? 80 : 195); i++) {
+    const cloud = new T.Sprite(maps[i % maps.length])
+    const width = assets? 84+random()*102 : 47 + random() * 80
     const x = (random() - 0.5) * 470
     cloud.position.set(x, -width * 0.23 - random() * 22 - 4, random() * 480 - 240)
     if (Math.abs(x) > 75 && i % 3 === 0) cloud.position.y += 15 + width * 0.1
     cloud.scale.set(width, width * (0.19 + random() * 0.25), 1)
     scene.add(cloud)
+    if(assets) {
+      cloud.position.y = -.17*width - 14 - random()*16
+      cloud.scale.y=width*(.45+random()*.24)
+      if(Math.abs(x)>95 && i%4===0) cloud.position.y+=width*.19
+    }
     clouds.push({ cloud, start: cloud.position.z, width, height: cloud.scale.y })
   }
 

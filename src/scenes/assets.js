@@ -33,26 +33,38 @@ async function concrete() {
   return new T.MeshStandardMaterial({map,normalMap,roughnessMap,normalScale:new T.Vector2(.68,.68)})
 }
 
+async function colorMap(name,repeatX=1,repeatY=1) {
+  const map=await new T.TextureLoader().loadAsync('/assets/textures/'+name)
+  map.colorSpace=T.SRGBColorSpace
+  map.wrapS=map.wrapT=T.RepeatWrapping
+  map.repeat.set(repeatX,repeatY)
+  map.anisotropy=4
+  return map
+}
+
 export async function loadAssets(renderer, demoId) {
   const train=demoId==='train'
   const sky=train?'kloofendal_48d_partly_cloudy':'qwantani_sunset'
-  const [model,environment,bridge,spruce]=await Promise.all([
+  const [model,environment,bridge,spruce,ground,gravel,clouds]=await Promise.all([
     loadModel(renderer,train?'high-speed-train':'stealth-fighter'),
     new HDRLoader().loadAsync('/assets/hdr/'+sky+'_puresky_2k.hdr'),
     train ? concrete() : null,
-    train ? new T.TextureLoader().loadAsync('/assets/textures/spruce.png') : null
+    train ? colorMap('spruce.png') : null,
+    train ? colorMap('aerial_grass_rock.jpg',9,16) : null,
+    train ? colorMap('gravel_stones.jpg',2,1) : null,
+    train ? null : Promise.all(['03','05','06'].map(n=>new T.TextureLoader().loadAsync('/assets/textures/cloud'+n+'.jpg')))
   ])
   environment.mapping=T.EquirectangularReflectionMapping
-  if(spruce) spruce.colorSpace=T.SRGBColorSpace
-  return {model,environment,bridge,spruce}
+  return {model,environment,bridge,spruce,ground,gravel,clouds}
 }
 
 export function daylight(scene,assets,flight) {
   const {environment}=assets
   scene.environment = scene.background = environment
-  const rotation = flight ? -2.27 : 1.6
+  const rotation = flight ? -2.05 : 1.6
   scene.backgroundRotation.y=scene.environmentRotation.y=rotation
-  scene.backgroundIntensity=flight?.155:1.02
+  if(flight) scene.backgroundRotation.z=scene.environmentRotation.z=.14
+  scene.backgroundIntensity=flight?.118:1.02
   scene.environmentIntensity=flight?.76:.59
   const sun = new T.DirectionalLight(flight ? 0xffbc80 : 0xfff2d8,flight?3.8:2.8)
   sun.position.set(...(flight?[-24,6,10]:[-12,22,-13]))

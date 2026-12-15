@@ -3,7 +3,8 @@ import { instances, mesh } from './shapes'
 import { randomSource } from './finish'
 
 // 每一段的两端使用相同的高度函数值，随列车移动时拼缝不会露出来。
-export function valley(parent, period, spruce) {
+export function valley(parent, period, assets) {
+  const spruce=assets?.spruce
   const random = randomSource(81)
   const trees = []
   function height(x, z) {
@@ -42,7 +43,18 @@ export function valley(parent, period, spruce) {
     }
     g.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
     g.computeVertexNormals()
-    mesh(parent, g, new T.MeshLambertMaterial({ vertexColors: true, flatShading: !spruce }))
+    const ground=new T.MeshLambertMaterial({vertexColors:true,flatShading:!spruce})
+    if(assets){
+      ground.map=assets.ground
+      // 草地纹理只覆盖低海拔区域，随顶点颜色逐渐过渡到积雪。
+      ground.onBeforeCompile=shader=>{
+        shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>', `
+          vec3 grass=texture2D(map,vMapUv).rgb;
+          diffuseColor.rgb*=mix(grass*2.35+vec3(.08,.10,.12),vec3(1.),smoothstep(.10,.42,diffuseColor.b));
+        `)
+      }
+    }
+    mesh(parent,g,ground)
     for (let i = 0; i < (spruce?5500:2600); i++) {
       const x = sign * (36 + random() * 85),
         z = period * (random() - 0.5)
@@ -118,7 +130,7 @@ function forest(parent, trees, spruce) {
   trees.forEach(({position,size,yaw},index)=>{
     const [x,y,z]=position
     const h=size[1]*1.4
-    temp.position.set(x,y+size[1]*.2,z)
+    temp.position.set(x,y+size[1]*.2-.5,z)
     temp.scale.set(.53*h,h,1)
     for(let j=0;j<2;j++){
       temp.rotation.y=yaw+j*Math.PI/2

@@ -15,7 +15,9 @@ const heading = (z) => Math.atan(slope(z))
 
 // 以切线为方向分段铺设轨道。每组桥墩和枕木都共享一个实例化网格。
 const trainScale = 1.14
-function viaduct(parent, neon, concrete) {
+function viaduct(parent, neon, assets) {
+  const concrete=assets?.bridge
+  const ballast=[]
   const structure=[]
   const wire=concrete?5.46:5.98
   const gauge=concrete?.75*trainScale:1.06
@@ -35,7 +37,7 @@ function viaduct(parent, neon, concrete) {
   for (let z = -period / 2; z < period / 2; z += 2) {
     piece(z, 0, -0.8, 5.6, 1, 2.04, 0x9da6af, concrete?structure:parts)
     piece(z, 0, -1.75, 4.75, 0.99, 2.04, 0x727e91, concrete?structure:parts)
-    piece(z, 0, -0.33, 3.76, 0.12, 2.04, 0x555662)
+    piece(z, 0, -0.33, 3.76, 0.12, 2.04, concrete?0xe7e3df:0x555662,concrete?ballast:parts)
     for (const s of [-1, 1]) {
       piece(z, s * gauge, -0.085, 0.15, 0.17, 2.02, 0xbac2d2)
       piece(z, s * 2.66, -0.17, 0.28, 0.49, 2.04, 0xc9d6df, concrete?structure:parts)
@@ -56,6 +58,9 @@ function viaduct(parent, neon, concrete) {
   }
   const bridge = instances(parent, new T.BoxGeometry(), parts)
   if(concrete){
+    const bed=instances(parent,new T.BoxGeometry(),ballast)
+    bed.material.map=assets.gravel
+    bed.receiveShadow=true
     const pillars=instances(parent,new T.BoxGeometry(),structure)
     pillars.material.dispose()
     pillars.material=concrete
@@ -111,6 +116,8 @@ function importedCars(model) {
       if(part.material?.name==='lamp') part.material=index===0?lamp:tail
     })
     car.add(body)
+    const shadow=new T.MeshBasicMaterial({color:0x151121,transparent:true,opacity:.48,depthWrite:false})
+    mesh(car,new T.PlaneGeometry(3.2,index===0||index===5?21.6:21.76),shadow,.04,.016,0).rotation.x=-Math.PI/2
     return car
   })
   return {groups,wheels}
@@ -120,7 +127,7 @@ export function createScene(scene, style, assets) {
   const neon = style.id === 'neon'
   if(!assets){ sky(scene, false, neon)
   studio(scene, neon, false) }
-  else scene.add(new T.HemisphereLight(0xc5dfff,0x909cae,1.2))
+  else scene.add(new T.HemisphereLight(0xc5dfff,0x909cae,.84))
   scene.fog = new T.Fog(neon ? 0x411952 : assets?0xb4cce0:0xc7e7fa, 30, neon ? 230 : assets?395:325)
 
   const world = new T.Group()
@@ -128,11 +135,11 @@ export function createScene(scene, style, assets) {
   scene.add(world)
   world.add(route)
   const section = new T.Group()
-  viaduct(section, neon, assets?.bridge)
+  viaduct(section, neon, assets)
   const wave = assets ? alpineLake(scene) : null
   if(!assets) lake(section, period, neon)
   if (neon) skyline(section, false)
-  else valley(section, period,assets?.spruce)
+  else valley(section, period,assets)
   for (const offset of [-period, 0, period]) {
     const tile = offset === period ? section : section.clone()
     tile.position.z = offset
