@@ -1,7 +1,7 @@
-<script setup>
+<script setup lang="ts">
 // Trefoil knot. Project a family of parallel curves onto the banner.
 const tau = 2 * Math.PI
-function point(t, a) {
+function point(t: number, a: number) {
   const r = 68 + 32 * Math.cos(3 * t) + 28 * Math.cos(a)
   const x = r * Math.cos(2 * t)
   const y = r * Math.sin(2 * t)

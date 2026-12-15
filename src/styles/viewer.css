@@ -1,0 +1,215 @@
+.viewer {
+  position: fixed;
+  inset: 0;
+  background: #11121c;
+}
+canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+canvas:active {
+  cursor: grabbing;
+}
+.top,
+.dock,
+.hint,
+a {
+  display: flex;
+  align-items: center;
+}
+.top,
+.dock {
+  background: #0e1020cc;
+  backdrop-filter: blur(16px);
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  box-shadow: 0 4px 23px #0002;
+}
+.top {
+  position: absolute;
+  top: 22px;
+  left: 22px;
+  padding: 13px 18px;
+  gap: 16px;
+}
+strong {
+  border-left: 1px solid #ffffff40;
+  padding-left: 16px;
+  font-size: 16px;
+}
+a,
+.hint {
+  gap: 7px;
+  font-size: 14px;
+}
+a:hover {
+  color: #c9baff;
+}
+.controls,
+.message {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(26px, env(safe-area-inset-bottom));
+}
+.message {
+  bottom: 50%;
+  width: min(85%, 460px);
+  text-align: center;
+}
+.hint {
+  justify-content: center;
+  text-shadow:
+    0 1px 4px #000,
+    0 1px 10px #000;
+  margin-bottom: 13px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.dock {
+  gap: 4px;
+  padding: 9px;
+}
+button {
+  width: 40px;
+  height: 38px;
+  border-radius: 10px;
+  font-size: 14px;
+}
+button:hover {
+  background: #ffffff20;
+}
+button[aria-pressed='true'] {
+  background: #a58bff40;
+  color: #d6caff;
+}
+.play {
+  background: #815cf2;
+  margin-right: 4px;
+}
+.play:hover {
+  background: #997aff;
+}
+span {
+  height: 20px;
+  width: 1px;
+  background: #ffffff40;
+  margin-inline: 5px;
+}
+.styles {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid #ffffff30;
+  border-radius: 16px;
+  background: #0e1020cc;
+  backdrop-filter: blur(16px);
+}
+.styles button {
+  width: auto;
+  padding: 0 13px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+}
+.styles i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #fff4;
+}
+.styles button[aria-pressed='true'] {
+  color: white;
+  background: #ffffff26;
+}
+@media (max-width: 720px) {
+  .top {
+    left: 14px;
+    top: 14px;
+    padding: 10px 14px;
+  }
+  .styles {
+    right: auto;
+    top: 70px;
+    left: 14px;
+    padding: 4px;
+    border-radius: 13px;
+  }
+  .styles button {
+    padding: 0 10px;
+    height: 32px;
+  }
+}
+.notice {
+  position: absolute;
+  bottom: 145px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 13px;
+  padding: 10px 15px;
+  border-radius: 12px;
+  background: #0e1020de;
+  width: max-content;
+  max-width: 90%;
+}
+@media (max-width: 390px) {
+  .styles button {
+    padding: 0 7px;
+    gap: 5px;
+  }
+}
+.tools {
+  max-width: calc(100% - 28px);
+  flex-wrap: wrap;
+}
+.tools button {
+  white-space: nowrap;
+}
+.tools .swatch {
+  padding: 0 8px;
+}
+.tools .swatch i {
+  width: 20px;
+  height: 20px;
+}
+.tools .swatch[aria-pressed='true'] i {
+  box-shadow:
+    0 0 0 2px #17182a,
+    0 0 0 4px white;
+}
+.tools button:disabled {
+  cursor: wait;
+}
+.hint {
+  white-space: nowrap;
+}
+@media (max-height: 480px) and (min-width: 580px) {
+  .top {
+    top: 8px;
+    left: 10px;
+    padding: 7px 10px;
+    gap: 6px;
+  }
+  .styles {
+    left: auto;
+    right: 8px;
+    top: 8px;
+    padding: 2px;
+  }
+  .styles button {
+    padding: 0 7px;
+    height: 32px;
+  }
+  .controls {
+    bottom: 10px;
+  }
+  .hint {
+    display: none;
+  }
+}

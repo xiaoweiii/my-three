@@ -1,19 +1,10 @@
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
 import { ArrowUpRight, LayoutGrid, List, Moon, Sun } from '@lucide/vue'
 import { demos } from '../demos'
 import WireKnot from '../components/WireKnot.vue'
+import { useGalleryPreferences } from '../composables/useGalleryPreferences'
 
-const light = ref(localStorage.getItem('theme') === 'light')
-const list = ref(localStorage.getItem('view') === 'list')
-function toggleTheme() {
-  light.value = !light.value
-  localStorage.setItem('theme', light.value ? 'light' : 'dark')
-}
-function setView(asList) {
-  list.value = asList
-  localStorage.setItem('view', asList ? 'list' : 'grid')
-}
+const { light, list, toggleTheme, setView } = useGalleryPreferences()
 const gl = document.createElement('canvas').getContext('webgl2')
 const supported = Boolean(gl)
 gl?.getExtension('WEBGL_lose_context')?.loseContext()
@@ -52,7 +43,7 @@ gl?.getExtension('WEBGL_lose_context')?.loseContext()
       <div class="cards" :class="{ list }">
         <RouterLink v-for="(demo, i) in demos" :key="demo.id" class="card" :to="'/' + demo.id">
           <div class="cover">
-            <img :src="'/covers/' + demo.id + '.jpg'" alt="" />
+            <img :src="'/covers/' + demo.id + '.jpg'" alt="" :loading="i < 3 ? 'eager' : 'lazy'" />
             <span class="index">DEMO {{ String(i + 1).padStart(2, '0') }}</span>
           </div>
           <div class="info">
@@ -67,3 +58,5 @@ gl?.getExtension('WEBGL_lose_context')?.loseContext()
     </main>
   </div>
 </template>
+
+<style scoped src="../styles/gallery.css"></style>
