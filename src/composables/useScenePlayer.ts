@@ -5,6 +5,8 @@ import { mountScene } from '../scenes/player'
 import { defaultStyle, fallbackStyle, styles, type SceneStyle } from '../scenes/styles'
 
 export function useScenePlayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>, getDemo: () => Demo) {
+  const status = ref('')
+  const pad = shallowRef<Set<string>>()
   const actions = shallowRef<SceneAction[]>([])
   const actionError = ref('')
   const busy = ref(false)
@@ -64,6 +66,8 @@ export function useScenePlayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>, 
     [canvas, getDemo],
     async ([element, demo], _, onCleanup) => {
       if (!element) return
+      status.value = ''
+      pad.value = undefined
       actions.value = []
       actionError.value = ''
       busy.value = false
@@ -79,7 +83,15 @@ export function useScenePlayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>, 
       try {
         const { createScene } = await demo.load()
         if (disposed) return
-        player = mountScene(element, createScene, () => (paused.value ? 0 : speed.value))
+        player = mountScene(
+          element,
+          createScene,
+          () => (paused.value ? 0 : speed.value),
+          (text, keys) => {
+            status.value = text
+            pad.value = keys
+          },
+        )
         try {
           const items = await player.setStyle(style.value)
           if (!disposed) actions.value = items ?? []
@@ -107,6 +119,8 @@ export function useScenePlayer(canvas: Readonly<Ref<HTMLCanvasElement | null>>, 
 
   return {
     actions,
+    status,
+    pad,
     actionError,
     busy,
     runAction,

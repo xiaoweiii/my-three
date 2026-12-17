@@ -14,6 +14,9 @@ importers:
       '@lucide/vue':
         specifier: ^1.91.0
         version: 1.91.0(vue@3.5.47(typescript@5.9.3))
+      '@mediapipe/tasks-vision':
+        specifier: 0.10.32
+        version: 0.10.32
       three:
         specifier: ^0.183.2
         version: 0.183.2
@@ -78,6 +81,9 @@ packages:
     resolution: {integrity: sha512-+ELIolM2E3A6mkzgpiSCUG4gZXS4SEwPa/6YCnXUCNqEs4+KJkUdpIpAfAkoJzHiv7Wq8Gyl+L3UmBndBWWxkA==}
     peerDependencies:
       vue: '>=3.0.1'
+
+  '@mediapipe/tasks-vision@0.10.32':
+    resolution: {integrity: sha512-3tiAZnmKloYnRXYoO3dKltTUGnqeCwzC4lV03uY0vCsE+aveJTyEVQyZHOlQGQNsjK+gRHzkf9q08C99Qm2K0Q==}
 
   '@oxc-project/types@0.161.0':
     resolution: {integrity: sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==}
@@ -539,6 +545,8 @@ snapshots:
   '@lucide/vue@1.91.0(vue@3.5.47(typescript@5.9.3))':
     dependencies:
       vue: 3.5.47(typescript@5.9.3)
+
+  '@mediapipe/tasks-vision@0.10.32': {}
 
   '@oxc-project/types@0.161.0': {}
 

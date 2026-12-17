@@ -42,3 +42,8 @@ Poly Haven 的资源遵循其[站点素材许可](https://polyhaven.com/license)
 - [meshoptimizer](https://github.com/zeux/meshoptimizer) · [MIT](licenses/meshoptimizer.txt)
 - [Basis Universal](https://github.com/BinomialLLC/basis_universal) · [Apache 2.0](licenses/basis-universal.txt)
 - [Rapier](https://github.com/dimforge/rapier) · [Apache 2.0](licenses/rapier.txt)
+
+## 手势识别
+
+- [Google AI Edge · MediaPipe Hand Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/hand_landmarker/web_js) 通过 `@mediapipe/tasks-vision` 引入浏览器运行时，见 [Apache 2.0 许可](licenses/mediapipe.txt)。运行时由 Vite 作为网站本地资源提供。
+- `hands/hand_landmarker.task` 来自 Google 提供的 [Hand Landmarker 模型包](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task)，float16 版本 1。模型在用户开启摄像头后加载，运行于本地浏览器。

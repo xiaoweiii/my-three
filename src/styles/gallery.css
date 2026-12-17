@@ -21,6 +21,24 @@
   --accent: #7050df;
   --active: #ede7ff;
 }
+.gallery.play {
+  --accent: #61dfd2;
+  --active: #1a4043;
+  background: radial-gradient(ellipse at 71% 18%, #17ebd50a, transparent 48%), var(--bg);
+}
+.gallery.play.light {
+  --accent: #087870;
+  --active: #d5f3ef;
+}
+.play .art {
+  filter: drop-shadow(0 0 12px #1cebd733);
+}
+.play .hero::before {
+  background: radial-gradient(ellipse 32% 56% at 71% 50%, #2ae9ca20, transparent);
+}
+.play .card:is(:hover, :focus-visible) .open {
+  background: #087870;
+}
 .wrap {
   width: min(86%, 1140px);
   margin-inline: auto;
@@ -51,6 +69,41 @@ h3,
 }
 .brand img {
   width: 36px;
+}
+nav {
+  display: flex;
+  align-self: stretch;
+  gap: 30px;
+  margin-left: clamp(36px, 5vw, 72px);
+}
+nav a {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--dim);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+nav svg {
+  width: 18px;
+  height: 18px;
+}
+nav a:hover {
+  color: var(--ink);
+}
+nav a[aria-current='page'] {
+  color: var(--accent);
+}
+nav a[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: currentColor;
 }
 .status {
   margin-left: auto;
@@ -410,5 +463,34 @@ h3 svg {
   .cards:not(.list) .open {
     width: 32px;
     height: 32px;
+  }
+}
+@media (max-width: 760px) {
+  nav {
+    gap: 20px;
+    margin-left: 28px;
+  }
+  nav a {
+    font-size: 14px;
+    gap: 6px;
+  }
+}
+@media (max-width: 640px) {
+  .bar {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .brand {
+    height: 57px;
+  }
+  nav {
+    width: 100%;
+    order: 1;
+    gap: 28px;
+    margin-left: 0;
+    height: 43px;
+  }
+  .play .intro p {
+    max-width: 15em;
   }
 }

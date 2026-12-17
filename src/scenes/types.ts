@@ -15,6 +15,10 @@ export interface SceneState {
   maxPolarAngle?: number
   minPolarAngle?: number
   distance?: [number, number]
+  freeRotation?: boolean
+  orbit?: () => boolean
+  status?: () => string
+  pad?: Set<string>
   actions?: SceneAction[]
   aces?: boolean
   shadows?: boolean
@@ -28,4 +32,5 @@ export type SceneFactory = (
   scene: Scene,
   style: SceneStyle,
   renderer: WebGLRenderer,
+  camera: PerspectiveCamera,
 ) => SceneState | Promise<SceneState>

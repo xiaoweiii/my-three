@@ -12,6 +12,8 @@ const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 const { full, canFullscreen, toggleFullscreen } = useFullscreen(viewer)
 const {
   actions,
+  status,
+  pad,
   actionError,
   busy,
   runAction,
@@ -32,14 +34,21 @@ function pickAudio(event: Event) {
   if (file && action) runAction(action, file)
   input.value = ''
 }
+function press(event: PointerEvent, code: string) {
+  const button = event.currentTarget as HTMLElement
+  button.setPointerCapture(event.pointerId)
+  pad.value?.add(code)
+}
 const picker = useTemplateRef<HTMLInputElement>('picker')
 </script>
 
 <template>
-  <main ref="viewer" class="viewer">
+  <main ref="viewer" class="viewer" :class="{ game: demo.game }">
     <canvas :key="demo.id" ref="canvas" :aria-label="demo.title" />
     <div class="top">
-      <RouterLink to="/"><ArrowLeft :size="18" /> 返回画廊</RouterLink>
+      <RouterLink :to="demo.game ? '/play' : '/'"
+        ><ArrowLeft :size="18" /> {{ demo.game ? '返回 Play' : '返回画廊' }}</RouterLink
+      >
       <strong>{{ demo.title }}</strong>
     </div>
     <div v-if="error" class="message">场景加载失败，请检查浏览器是否支持 WebGL 2.0 后刷新。</div>
@@ -82,6 +91,18 @@ const picker = useTemplateRef<HTMLInputElement>('picker')
       <input ref="picker" hidden type="file" accept="audio/*" @change="pickAudio" />
     </div>
     <div v-if="actionError" class="notice" role="alert">{{ actionError }}</div>
+    <div v-if="pad" class="pad" :class="{ walking: demo.id === 'room' }">
+      <button
+        v-for="(icon, code) in { KeyA: '←', KeyD: '→', Space: '漂移', KeyS: '↓', KeyW: '↑' }"
+        v-show="code !== 'Space' || demo.id === 'drive'"
+        :key="code"
+        @pointerdown="press($event, code)"
+        @lostpointercapture="pad?.delete(code)"
+      >
+        {{ icon }}
+      </button>
+    </div>
+    <div v-if="status" class="hud">{{ status }}</div>
     <div v-if="!loading && !error" class="controls">
       <div class="hint"><Orbit :size="16" /> {{ demo.hint ?? '拖动旋转 · 滚轮或双指缩放' }}</div>
       <div class="dock">

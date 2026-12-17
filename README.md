@@ -1,6 +1,6 @@
 # Three.js Lab
 
-用 Vue 3、TypeScript、Vite 和 Three.js 构建的交互式画廊，包含 10 个场景。首页使用静态封面，进入示例后按需加载场景模块和本地素材。
+用 Vue 3、TypeScript、Vite 和 Three.js 构建的交互式画廊，包含 10 个展示场景和 8 个互动玩法。首页使用静态封面，进入示例后按需加载场景模块和本地素材。
 
 ## 本地运行
 
@@ -17,7 +17,28 @@ pnpm dev
 - `pnpm build` 先做类型检查，通过后再构建到 `dist/`。
 - `pnpm preview` 预览构建结果。
 
-## 场景与练习
+## 互动玩法
+
+顶部导航的「示例画廊」对应 `/#/`，仅展示 10 个 Demo。「互动 Play」对应 `/#/play`，收录以下 8 个玩法。每个示例的场景入口、输入响应和动画循环都在对应目录下。键盘方向键和 WASD 可互换，手机端可用触控键或直接拖动画面。
+
+![八个互动示例的运行画面](docs/games.jpg)
+
+| 路由 | 源码 | 玩法 |
+| --- | --- | --- |
+| `/#/sandbox` | [物理沙盒](src/scenes/sandbox/index.ts) | 点击工具添加物体。按住抓取，快速拖动松手抛出。选中后点旋转，切换重力或 0.5 倍速，观察碰撞和弹簧。保存、读取保留物体种类和姿态。 |
+| `/#/drive` | [霓虹驾驶](src/scenes/drive/index.ts) | W 加速、S 刹车或倒车，A/D 转向，空格漂移。小地图上黄色圆点是收集环。限时挑战在 90 秒内集齐 12 环，中央路口上下两层分开通行。 |
+| `/#/cube` | [魔方挑战](src/scenes/cube/index.ts) | 选择 2、3、4 阶并打乱，在色块上拖动可预览高亮层和转向，松手转动，拖回起点取消。拖动空白区域可连续翻过顶面和底面，点击重置视角回到初始方向。首步开始计时，自动还原逆序回放本次操作，不计入最快纪录。 |
+| `/#/island` | [海岛工坊](src/scenes/island/index.ts) | 选工具后点地块，海面也可升高。放置建筑、桥梁、风车、植物和帆船，切换四季。导出 PNG 或在本地保存岛屿。 |
+| `/#/maze` | [弹珠迷宫](src/scenes/maze/index.ts) | 用方向键、拖动或体感倾斜平台。收集黄色水晶，避开坑洞与机关，进入绿色终点。粉色圈可以弹跳。编辑时反复点同一格切换元素，再点编辑试玩。自定义关卡不检查可达性。 |
+| `/#/universe` | [宇宙创造](src/scenes/universe/index.ts) | 选择天体、质量和颜色，拖出速度箭头后松手发射。观察模式可旋转视角，切换引力可改变轨道。天体沿同一平面运动，碰撞后按动量合并。 |
+| `/#/room` | [房间设计师](src/scenes/room/index.ts) | 点击家具类型创建，拖动按 0.25 米吸附并检查占地。点选后旋转、换色或删除。漫游时拖动转向，用方向键行走。保存后下次自动载入，可导出 PNG。 |
+| `/#/gesture` | [手势粒子](src/scenes/gesture/index.ts) | 鼠标或触摸按住聚拢，松开散开。可改成文字、蝴蝶、星球，打开节拍。点击摄像头后，张掌散开、握拳聚拢、两手距离控制缩放，食指绘制光迹。 |
+
+- 存档和纪录只保存在当前浏览器对应站点的 localStorage 中。计时使用场景播放时间，会受暂停和倍速影响。
+- 摄像头和体感需要设备支持及浏览器授权，建议在 localhost 或 HTTPS 下使用。摄像头画面只在浏览器处理，关闭摄像头或离开页面会停止视频流。没有摄像头仍然可以使用触屏或鼠标。
+- [共享交互工具](src/scenes/shared/play.ts) 负责射线拾取、键盘、指针、存档和截图。播放器传入的第 4 个参数是相机，可用它将屏幕坐标投影到场景中。
+
+## 展示场景与练习
 
 进入场景后拖动旋转，使用滚轮或双指缩放。可以先暂停，再逐项切换顶部控件来比较渲染效果。
 
@@ -36,7 +57,7 @@ pnpm dev
 | `/#/music` | [音乐可视化](src/scenes/music/index.ts) | 点击「内置音乐」或导入本地音频，观察 [Web Audio 频谱](src/scenes/music/audio.ts) 如何驱动柱高 |
 | `/#/black-hole` | [黑洞引力场](src/scenes/black-hole/lens.glsl) | 关掉引力透镜，比较吸积盘的形状。光路使用实时数值近似，仅作视觉演示 |
 
-音乐场景默认静音预演。导入文件只在浏览器内解码，不会上传。音频会随播放器暂停、变速，离开时释放。多米诺用的 Rapier WebAssembly 由 Vite 单独打包，仅在这个示例中加载。
+音乐场景默认静音预演。导入文件只在浏览器内解码，不会上传。音频会随播放器暂停、变速，离开时释放。多米诺和物理沙盒共享 Rapier WebAssembly，由 Vite 单独打包，进入对应示例时才加载。
 
 ## 项目结构
 
@@ -101,7 +122,7 @@ src/
 
 ## 新增一个旋转方块
 
-1. 在 `src/scenes/cube/index.ts` 导出场景工厂。参数依次为场景、当前风格和渲染器。下面的方块只用到前两个参数。需要加载模型时，可以用异步工厂，参考[动车场景](src/scenes/train/index.ts)。
+1. 在 `src/scenes/spinning-box/index.ts` 导出场景工厂。参数依次为场景、当前风格、渲染器和相机。下面的方块只用到前两个参数。需要加载模型时，可以用异步工厂，参考[动车场景](src/scenes/train/index.ts)。
 
 ```ts
 import * as THREE from 'three'
@@ -123,18 +144,18 @@ export const createScene: SceneFactory = (scene, style) => {
 }
 ```
 
-2. 在 `src/demos.ts` 从 `@lucide/vue` 导入 `Box`，并在 `demos` 数组末尾添加一项。
+2. 在 `src/demos.ts` 使用已导入的 `Box` 图标，在 `demos` 数组末尾添加一项。
 
 ```ts
 {
-  id: 'cube',
+  id: 'spinning-box',
   styles: true,
   title: '旋转方块',
   description: '切换风格，观察方块颜色的变化。',
   icon: Box,
   color: '#a38aff',
-  load: () => import('./scenes/cube'),
+  load: () => import('./scenes/spinning-box'),
 }
 ```
 
-3. 放入约 2:1 的横版封面 `public/covers/cube.jpg`。画廊和 `/#/cube` 路由会自动生成。
+3. 放入约 2:1 的横版封面 `public/covers/spinning-box.jpg`。画廊和 `/#/spinning-box` 路由会自动生成。如果是互动玩法，在条目中设置 `game: true`，它将只出现在「互动 Play」中。

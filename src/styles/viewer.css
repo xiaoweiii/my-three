@@ -213,3 +213,145 @@ span {
     display: none;
   }
 }
+.game .tools {
+  max-width: min(680px, calc(100% - 302px));
+  justify-content: center;
+}
+.game .tools button {
+  padding: 0 10px;
+  height: 34px;
+}
+.hud {
+  position: absolute;
+  left: 22px;
+  top: 85px;
+  max-width: 248px;
+  pointer-events: none;
+  background: #0d1127db;
+  border: 1px solid #ffffff30;
+  font-size: 14px;
+  text-align: center;
+  border-radius: 12px;
+  padding: 8px 15px;
+  color: #fff;
+  margin: 0 auto 9px;
+  width: max-content;
+  font-variant-numeric: tabular-nums;
+}
+.pad {
+  position: absolute;
+  left: 20px;
+  right: 20px;
+  bottom: 42px;
+  display: flex;
+  gap: 6px;
+  pointer-events: none;
+}
+.pad button {
+  background: #141332bf;
+  pointer-events: auto;
+  border: 1px solid #ffffff40;
+  touch-action: none;
+  user-select: none;
+  height: 48px;
+  width: 48px;
+  font-size: 18px;
+}
+.pad button:active {
+  background: #725cce;
+}
+.pad button:nth-child(3) {
+  margin-left: auto;
+  font-size: 12px;
+}
+.pad.walking button:nth-child(4) {
+  margin-left: auto;
+}
+@media (max-width: 850px) {
+  .game .tools {
+    left: 12px;
+    right: auto;
+    top: 68px;
+    max-width: calc(100% - 24px);
+    padding: 4px;
+  }
+  .game .tools button {
+    font-size: 12px;
+    height: 30px;
+    padding: 0 7px;
+  }
+  .game .top {
+    top: 12px;
+    left: 12px;
+  }
+  .hud {
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 122px;
+    top: auto;
+    max-width: 94vw;
+    font-size: 13px;
+    margin: 0;
+  }
+  .pad {
+    bottom: 165px;
+    left: 10px;
+    right: 10px;
+  }
+}
+@media (max-height: 500px) {
+  .game .top strong,
+  .game .hint {
+    display: none;
+  }
+  .game .tools {
+    top: 6px;
+    left: auto;
+    right: 7px;
+    max-width: calc(100% - 145px);
+  }
+  .game .tools button {
+    height: 26px;
+    font-size: 11px;
+    padding: 0 5px;
+  }
+  .pad {
+    bottom: 65px;
+  }
+  .pad button {
+    width: 36px;
+    height: 38px;
+  }
+  .hud {
+    top: auto;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 71px;
+    max-width: 48vw;
+    font-size: 11px;
+    padding: 4px 6px;
+    margin: 0;
+  }
+}
+.game .hint {
+  pointer-events: none;
+  background: #12122599;
+  border-radius: 16px;
+  padding: 5px 10px;
+  width: max-content;
+  margin: 0 auto 8px;
+  font-size: 12px;
+}
+.game .controls {
+  pointer-events: none;
+}
+.game .dock {
+  pointer-events: auto;
+}
+
+@media (max-height: 500px) {
+  .game :deep(.minimap) {
+    top: 80px !important;
+    width: 68px !important;
+  }
+}
